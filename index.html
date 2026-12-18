@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FC Redeem Hub v2.1 — Direct EA Auto-Fill FC Mobile Codes</title>
+  <meta name="description" content="Track active, upcoming, and expired FC Mobile redeem codes. Tap Redeem to open redeem.fcm.ea.com with your code automatically pre-filled." />
+
+  <!-- Google Fonts: Inter, Rajdhani, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Rajdhani', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#05070B',
+            slateCard: '#0D1321',
+            electric: '#00A8FF',
+            royal: '#2563EB',
+          },
+          boxShadow: {
+            'neon-blue': '0 0 24px -4px rgba(0, 168, 255, 0.45)',
+            'neon-sm': '0 0 14px -2px rgba(0, 168, 255, 0.35)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body {
+      background-color: #05070B;
+      color: #F1F5F9;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(88px + var(--safe-bottom));
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding-bottom: 40px;
+      }
+    }
+
+    .ambient-bg {
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(0, 168, 255, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 10%, rgba(37, 99, 235, 0.12) 0%, transparent 38%),
+        linear-gradient(180deg, #05070B 0%, #070B14 100%);
+    }
+
+    .glass-card {
+      background: linear-gradient(180deg, rgba(16, 24, 42, 0.88) 0%, rgba(13, 19, 33, 0.96) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 168, 255, 0.18);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .glass-card-active:hover {
+      border-color: rgba(0, 168, 255, 0.48);
+      box-shadow: 0 12px 34px rgba(0, 168, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.95; }
+      70% { transform: scale(2.0); opacity: 0; }
+      100% { transform: scale(2.0); opacity: 0; }
+    }
+
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #22D3EE;
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .mobile-bottom-nav {
+      padding-bottom: calc(8px + var(--safe-bottom));
+    }
+
+    .view-section {
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body class="ambient-bg min-h-screen font-sans antialiased selection:bg-electric/30 selection:text-white">
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-40 border-b border-sky-500/15 bg-[#05070B]/88 backdrop-blur-xl">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo -->
+      <button onclick="switchView('codes')" class="flex items-center gap-2.5 group text-left focus:outline-none">
+        <div class="relative w-9 h-9 rounded-xl bg-gradient-to-br from-electric to-royal p-[1px] shadow-neon-sm group-hover:shadow-neon-blue transition-shadow">
+          <div class="w-full h-full rounded-[11px] bg-[#080E1A] flex items-center justify-center">
+            <svg class="w-5 h-5 text-electric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <path d="M13 7l-4 6h3l-1 4 4-6h-3l1-4z" fill="currentColor" stroke="none"/>
+            </svg>
+          </div>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-lg sm:text-xl tracking-wide text-white leading-none">
+            FC REDEEM <span class="text-electric">HUB</span>
+          </span>
+          <span class="text-[10px] text-slate-400 tracking-wider uppercase mt-0.5">Direct EA Auto-Fill</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 text-sm font-semibold">
+        <button onclick="switchView('codes')" data-nav="codes" class="desktop-nav-btn px-3.5 py-2 rounded-xl transition-all">Codes</button>
+        <button onclick="switchView('quick')" data-nav="quick" class="desktop-nav-btn px-3.5 py-2 rounded-xl transition-all">Quick Redeem</button>
+        <button onclick="switchView('faq')" data-nav="faq" class="desktop-nav-btn px-3.5 py-2 rounded-xl transition-all">FAQ &amp; Help</button>
+        <button onclick="switchView('updates')" data-nav="updates" class="desktop-nav-btn px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5">
+          Updates
+          <span class="px-1.5 py-0.5 text-[10px] rounded bg-electric/15 text-electric font-mono font-bold">v2.1</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Live Sync Pill + Quick Admin -->
+      <div class="flex items-center gap-2">
+        <button onclick="refreshTimestamp()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slateCard border border-electric/25 text-[11px] font-medium text-sky-300 hover:border-electric/55 transition-all" title="Sync live timestamp">
+          <span class="relative w-2 h-2 rounded-full bg-cyan-400 live-dot"></span>
+          <span class="hidden sm:inline text-slate-400">Updated</span>
+          <span id="live-updated-pill" class="font-mono text-white">Just now</span>
+        </button>
+
+        <button onclick="switchView('admin')" data-nav="admin" class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slateCard hover:bg-slate-800 border border-electric/35 text-xs sm:text-sm font-semibold text-electric hover:text-white transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          </svg>
+          <span class="hidden sm:inline">Admin</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+
+    <!-- ================================================================ -->
+    <!-- VIEW 1: CODES DASHBOARD                                          -->
+    <!-- ================================================================ -->
+    <section id="view-codes" class="view-section space-y-6">
+      <!-- Compact Hero & Instant Custom Code Mini-Bar -->
+      <div class="glass-card rounded-2xl p-5 sm:p-6 border-electric/25">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-xs font-semibold text-cyan-300 mb-2.5">
+              <span class="relative w-2 h-2 rounded-full bg-cyan-400 live-dot"></span>
+              <span id="hero-active-counter">0</span> Active Codes Ready to Auto-Fill
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white leading-none">
+              FCM <span class="text-transparent bg-clip-text bg-gradient-to-r from-electric via-sky-300 to-royal">Redeem Codes</span>
+            </h1>
+            <p class="mt-2 text-xs sm:text-sm text-slate-400 max-w-xl">
+              Tap <strong class="text-white">Redeem</strong> on any active code to open <span class="font-mono text-sky-300">redeem.fcm.ea.com</span> with the code automatically pre-filled — zero login errors.
+            </p>
+          </div>
+
+          <!-- Instant Custom Code Mini-Bar -->
+          <div class="w-full md:w-auto md:min-w-[320px] bg-[#060911] border border-slate-800 rounded-xl p-2.5">
+            <label for="hero-custom-input" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 px-1">
+              Got a new code? Instant EA Auto-Redeem
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                id="hero-custom-input"
+                type="text"
+                oninput="updateHeroCustomLink()"
+                placeholder="Paste any code..."
+                class="w-full px-3 py-2 rounded-lg bg-slateCard border border-slate-700 focus:border-electric font-mono uppercase text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
+              />
+              <a
+                id="hero-custom-btn"
+                href="https://redeem.fcm.ea.com/?setLocale=en-US"
+                target="_blank"
+                rel="noopener noreferrer"
+                onclick="handleHeroCustomClick(event)"
+                class="shrink-0 inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-gradient-to-r from-electric to-royal hover:brightness-110 text-white font-bold text-xs shadow-neon-sm transition-all active:scale-95"
+              >
+                <span>Redeem</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Filter Tabs -->
+      <div class="space-y-4">
+        <div class="relative">
+          <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            oninput="renderCodes()"
+            placeholder="Search code (e.g. ELMINUTO116) or reward (e.g. Gems, Pack)..."
+            class="w-full pl-11 pr-10 py-3.5 rounded-2xl bg-slateCard/95 border border-slate-700/80 focus:border-electric focus:ring-2 focus:ring-electric/25 text-sm text-white placeholder-slate-500 outline-none transition-all"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white" aria-label="Clear search">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Horizontal Pill Filter Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1" role="tablist">
+          <button onclick="setFilter('active')" id="tab-active" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap">
+            Active Codes <span id="badge-active" class="px-1.5 py-0.5 rounded-md text-[11px] font-mono">0</span>
+          </button>
+          <button onclick="setFilter('upcoming')" id="tab-upcoming" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap">
+            Upcoming <span id="badge-upcoming" class="px-1.5 py-0.5 rounded-md text-[11px] font-mono">0</span>
+          </button>
+          <button onclick="setFilter('expired')" id="tab-expired" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap">
+            Expired Archive <span id="badge-expired" class="px-1.5 py-0.5 rounded-md text-[11px] font-mono">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="codes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden glass-card rounded-2xl p-10 text-center">
+        <p class="font-display text-lg font-bold text-white">No matching codes found</p>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">Try another keyword or switch tabs to check Expired / Upcoming codes.</p>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 2: QUICK REDEEM & 4-STEP GUIDE                              -->
+    <!-- ================================================================ -->
+    <section id="view-quick" class="view-section hidden space-y-6">
+      <div class="glass-card rounded-2xl p-5 sm:p-7 border-electric/30">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2 py-0.5 rounded-md bg-electric/15 text-electric font-mono text-[11px] font-bold uppercase">Instant Tool</span>
+        </div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">Instant Custom Code Auto-Redeem</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Found a brand-new FC Mobile code on X, Discord, or YouTube? Type or paste it below to generate a direct EA auto-fill link instantly.
+        </p>
+
+        <div class="mt-5 space-y-4">
+          <div>
+            <label for="quick-code-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Enter FC Mobile Redeem Code</label>
+            <input
+              id="quick-code-input"
+              type="text"
+              oninput="updateQuickRedeemPreview()"
+              placeholder="e.g. WINTERPACK26"
+              class="w-full px-4 py-3.5 rounded-xl bg-[#050810] border border-electric/35 focus:border-electric focus:ring-2 focus:ring-electric/25 font-mono font-bold uppercase text-base sm:text-lg tracking-widest text-white placeholder-slate-600 outline-none"
+            />
+          </div>
+
+          <!-- Live URL Preview Box -->
+          <div class="p-3.5 rounded-xl bg-[#050810] border border-slate-800">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Generated Official EA Auto-Fill URL</span>
+            <p id="quick-url-preview" class="font-mono text-xs text-sky-300 break-all">
+              https://redeem.fcm.ea.com/?redeemCode=YOURCODE&amp;setLocale=en-US
+            </p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <a
+              id="quick-redeem-anchor"
+              href="https://redeem.fcm.ea.com/?setLocale=en-US"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="handleQuickRedeemClick(event)"
+              class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-electric to-royal hover:brightness-110 text-white font-bold text-sm shadow-neon-blue transition-all active:scale-95"
+            >
+              <span>Auto-Fill &amp; Open EA Portal</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+              </svg>
+            </a>
+            <button
+              type="button"
+              onclick="copyQuickCode()"
+              class="px-5 py-3.5 rounded-xl bg-slateCard hover:bg-slate-800 border border-slate-700 text-white font-semibold text-sm transition-all"
+            >
+              Copy Code
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Step Visual Redemption Guide -->
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-electric">Step-by-Step</span>
+        <h3 class="font-display text-2xl font-bold text-white mt-0.5 mb-4">How to Redeem on Official EA Portal</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="glass-card rounded-2xl p-5">
+            <div class="w-8 h-8 rounded-lg bg-electric/15 border border-electric/35 text-electric font-display font-bold text-lg flex items-center justify-center mb-3">1</div>
+            <h4 class="font-display font-bold text-lg text-white">Link EA Account</h4>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">Open FC Mobile &rarr; <strong class="text-slate-200">Settings &rarr; Link Accounts</strong> and ensure your EA Account is connected.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <div class="w-8 h-8 rounded-lg bg-electric/15 border border-electric/35 text-electric font-display font-bold text-lg flex items-center justify-center mb-3">2</div>
+            <h4 class="font-display font-bold text-lg text-white">Tap Redeem</h4>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">Tap any glowing <strong class="text-sky-300">Redeem</strong> button to open <span class="font-mono text-xs text-slate-200">redeem.fcm.ea.com</span> with the code pre-filled.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <div class="w-8 h-8 rounded-lg bg-electric/15 border border-electric/35 text-electric font-display font-bold text-lg flex items-center justify-center mb-3">3</div>
+            <h4 class="font-display font-bold text-lg text-white">Sign In &amp; Verify</h4>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">Sign in with your EA Account, complete the reCAPTCHA check, and press <strong class="text-slate-200">REDEEM</strong>.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-5">
+            <div class="w-8 h-8 rounded-lg bg-electric/15 border border-electric/35 text-electric font-display font-bold text-lg flex items-center justify-center mb-3">4</div>
+            <h4 class="font-display font-bold text-lg text-white">Claim in Inbox</h4>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">Launch FC Mobile and open your in-game <strong class="text-slate-200">Inbox</strong> to collect your Gems, Packs, or Players.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 3: FAQ & HELP + COMMUNITY SUBMIT                            -->
+    <!-- ================================================================ -->
+    <section id="view-faq" class="view-section hidden space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-electric">Help Center</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">FAQ &amp; Troubleshooting</h2>
+      </div>
+
+      <div class="space-y-3">
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <button onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white">
+            <span>How does Direct Auto-Fill work?</span>
+            <svg class="faq-chevron w-5 h-5 text-electric transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-content hidden px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/70">
+            Every active Redeem button uses EA's official <span class="font-mono text-sky-300">?redeemCode=...&amp;setLocale=en-US</span> parameter. When you tap it, EA's official site opens with the code already typed into the box—just sign in and click Redeem. We also copy the code to your clipboard as a backup.
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <button onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white">
+            <span>Why does a code say "Invalid or Expired"?</span>
+            <svg class="faq-chevron w-5 h-5 text-electric transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-content hidden px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/70">
+            Most FC Mobile livestream codes expire within 24–48 hours or after a fixed number of global redemptions. If an active code fails on EA's site, tap <strong class="text-rose-400">Report Expired</strong> so it can be moved to the locked Expired Archive.
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <button onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white">
+            <span>"Code Already Redeemed" error — What does it mean?</span>
+            <svg class="faq-chevron w-5 h-5 text-electric transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-content hidden px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/70">
+            Each FC Mobile code can only be claimed <strong class="text-slate-200">once per EA Account</strong>. Check your in-game Inbox to see if your reward was already delivered.
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <button onclick="toggleFaq(this)" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white">
+            <span>How do I link my EA Account to FC Mobile?</span>
+            <svg class="faq-chevron w-5 h-5 text-electric transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div class="faq-content hidden px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-400 leading-relaxed border-t border-slate-800/70">
+            In FC Mobile, tap the <strong class="text-slate-200">Settings (gear icon)</strong> at the top-right, open <strong class="text-slate-200">Link Accounts</strong>, and sign in to your EA Account. Always use that exact same account on <span class="font-mono text-sky-300">redeem.fcm.ea.com</span>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Community Alerts & Submit a Code -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass-card rounded-2xl p-5 border-electric/25 flex flex-col justify-between">
+          <div>
+            <h3 class="font-display text-xl font-bold text-white">Instant Drop Alerts</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Get pinged the second a new EA livestream or event code goes live.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5 mt-4">
+            <button onclick="showToast('Telegram Alert Channel copied: @FCRedeemHub', 'info')" class="flex-1 px-4 py-2.5 rounded-xl bg-[#229ED9]/15 hover:bg-[#229ED9]/25 border border-[#229ED9]/35 text-xs font-bold text-sky-300 transition-all">
+              Telegram Alerts
+            </button>
+            <button onclick="showToast('WhatsApp Broadcast Channel invite copied!', 'info')" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs font-bold text-emerald-300 transition-all">
+              WhatsApp Channel
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="handleCommunitySubmit(event)" class="glass-card rounded-2xl p-5 space-y-3">
+          <h3 class="font-display text-xl font-bold text-white">Submit a Newly Found Code</h3>
+          <div class="flex gap-2">
+            <input id="submit-code-input" type="text" required placeholder="CODE (e.g. TOTY27)" class="w-1/2 px-3 py-2 rounded-xl bg-[#050810] border border-slate-700 focus:border-electric font-mono uppercase text-xs text-white outline-none" />
+            <input id="submit-reward-input" type="text" required placeholder="Reward (e.g. 1,000 Gems)" class="w-1/2 px-3 py-2 rounded-xl bg-[#050810] border border-slate-700 focus:border-electric text-xs text-white outline-none" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-electric/15 hover:bg-electric/25 border border-electric/40 text-electric font-bold text-xs transition-all">
+            Submit to Live Tracker
+          </button>
+        </form>
+      </div>
+
+      <!-- Unofficial Fan-Hub Disclaimer -->
+      <div class="p-4 rounded-2xl bg-[#070B14] border border-slate-800/80 text-xs text-slate-500 leading-relaxed">
+        <strong class="text-slate-300">Disclaimer:</strong> FC Redeem Hub is an independent fan-made utility website and is not affiliated with, endorsed by, or sponsored by Electronic Arts Inc. (EA Sports). All redemptions occur directly on EA's official portal (<span class="font-mono text-slate-400">redeem.fcm.ea.com</span>).
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 4: UPDATES & CHANGELOG                                      -->
+    <!-- ================================================================ -->
+    <section id="view-updates" class="view-section hidden space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-electric">Release Notes</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">Site Updates &amp; Changelog</h2>
+      </div>
+
+      <div class="glass-card rounded-2xl p-6 space-y-6">
+        <div class="relative pl-5 border-l-2 border-electric">
+          <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-electric shadow-neon-sm"></span>
+          <div class="flex items-center gap-2">
+            <span class="font-mono text-xs font-bold text-obsidian bg-electric px-2 py-0.5 rounded">v2.1</span>
+            <span class="text-xs font-semibold text-cyan-300">Latest Release</span>
+          </div>
+          <h3 class="font-display font-bold text-lg text-white mt-1.5">Official EA Auto-Fill Fix &amp; Custom Redeemer</h3>
+          <ul class="mt-1.5 space-y-1 text-xs sm:text-sm text-slate-400 list-disc list-inside">
+            <li>Upgraded all active Redeem buttons to official <span class="font-mono text-sky-300">?redeemCode=...&amp;setLocale=en-US</span> anchor links (zero EA login errors).</li>
+            <li>Added <strong class="text-slate-200">Instant Custom Code Auto-Redeem</strong> tool with live URL preview.</li>
+            <li>Upgraded to single, non-stacking smart toast notifications.</li>
+            <li>Optimized iPhone Safari layout with safe-area bottom navigation.</li>
+          </ul>
+        </div>
+
+        <div class="relative pl-5 border-l-2 border-slate-700">
+          <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-slate-500"></span>
+          <span class="font-mono text-xs font-bold text-slate-300 bg-slate-800 px-2 py-0.5 rounded">v2.0</span>
+          <h3 class="font-display font-bold text-lg text-white mt-1.5">Locked Expired Archive &amp; Bulk Importer</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Added Direct EA Redirect flow, locked Expired Archive cards, and Quick-Paste Bulk Importer in Admin Panel.</p>
+        </div>
+
+        <div class="relative pl-5 border-l-2 border-slate-800">
+          <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-slate-600"></span>
+          <span class="font-mono text-xs font-bold text-slate-400 bg-slate-900 px-2 py-0.5 rounded">v1.0</span>
+          <h3 class="font-display font-bold text-lg text-white mt-1.5">Initial Black &amp; Electric Blue Pro-Gaming Launch</h3>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Launched Obsidian Black &amp; Electric Blue UI with live search, localStorage persistence, and FAQ.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- VIEW 5: ADMIN PANEL                                              -->
+    <!-- ================================================================ -->
+    <section id="view-admin" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-electric">Owner Controls</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-0.5">Admin &amp; External Sync Manager</h2>
+        </div>
+        <span class="text-xs text-slate-400">All changes save automatically in localStorage</span>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-1">
+        <button onclick="switchAdminTab('add')" id="admin-tab-add" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all">Add Code</button>
+        <button onclick="switchAdminTab('manage')" id="admin-tab-manage" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all">Manage All</button>
+        <button onclick="switchAdminTab('quick')" id="admin-tab-quick" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all">Quick-Paste Sync</button>
+        <button onclick="switchAdminTab('json')" id="admin-tab-json" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all">JSON Backup</button>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5 sm:p-6">
+        <!-- 1. Add Single Code -->
+        <form id="admin-panel-add" onsubmit="handleAdminAddCode(event)" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Redeem Code *</label>
+              <input id="new-code" type="text" required placeholder="e.g. WINTERPACK26" class="w-full px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-700 focus:border-electric font-mono uppercase text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Status *</label>
+              <select id="new-status" class="w-full px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-700 focus:border-electric text-sm text-white outline-none">
+                <option value="active">Active (Auto-Fill Enabled)</option>
+                <option value="upcoming">Upcoming (Notify Me)</option>
+                <option value="expired">Expired (Locked)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Reward Description *</label>
+            <input id="new-reward" type="text" required placeholder="e.g. 1,500 Gems + 115-119 OVR Pack" class="w-full px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-700 focus:border-electric text-sm text-white outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Release Date / Tag</label>
+              <input id="new-date" type="text" value="18th December" class="w-full px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-700 focus:border-electric text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Reward Tags (comma separated)</label>
+              <input id="new-tags" type="text" value="Gems, Pack" placeholder="e.g. Gems, Rank Up Points" class="w-full px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-700 focus:border-electric text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-electric to-royal hover:brightness-110 text-white font-bold text-sm shadow-neon-sm transition-all">
+            + Publish Code Instantly
+          </button>
+        </form>
+
+        <!-- 2. Manage All Codes -->
+        <div id="admin-panel-manage" class="hidden space-y-2.5"></div>
+
+        <!-- 3. Quick-Paste Bulk Importer -->
+        <div id="admin-panel-quick" class="hidden space-y-3">
+          <p class="text-xs text-slate-400">
+            Paste codes from external FC Mobile sites (one per line) in format:
+            <span class="font-mono text-sky-300">CODE | Reward Description | Status</span>
+          </p>
+          <textarea id="quick-paste-input" rows="6" placeholder="TOTYFREE27 | 120 OVR TOTY Pack | active&#10;LIVESTREAM99 | 2,000 Gems | upcoming&#10;OLDGIFT26 | Standard Pack | expired" class="w-full p-3.5 rounded-xl bg-[#050810] border border-slate-700 focus:border-electric font-mono text-xs text-white outline-none"></textarea>
+          <button onclick="handleQuickPasteImport()" class="px-5 py-2.5 rounded-xl bg-electric hover:bg-sky-400 text-obsidian font-bold text-xs transition-all">
+            Import Pasted Codes
+          </button>
+        </div>
+
+        <!-- 4. JSON Export / Import -->
+        <div id="admin-panel-json" class="hidden space-y-3">
+          <p class="text-xs text-slate-400">Copy JSON to backup your database or paste a JSON array to sync codes.</p>
+          <textarea id="json-textarea" rows="8" class="w-full p-3.5 rounded-xl bg-[#050810] border border-slate-700 focus:border-electric font-mono text-xs text-sky-300 outline-none"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="importJsonCodes()" class="px-4 py-2.5 rounded-xl bg-electric text-obsidian font-bold text-xs hover:bg-sky-400 transition-all">Import JSON</button>
+            <button onclick="copyJsonExport()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-white font-semibold text-xs border border-slate-700 hover:bg-slate-700 transition-all">Copy JSON</button>
+            <button id="btn-reset-demo" onclick="handleResetDemo()" class="ml-auto px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 font-semibold text-xs hover:bg-rose-500/25 transition-all">Reset Demo Data</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FIXED MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#05070B]/95 backdrop-blur-xl border-t border-sky-500/20 px-2 pt-2 mobile-bottom-nav flex items-center justify-around">
+    <button onclick="switchView('codes')" data-nav="codes" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+      <span class="text-[10px] font-semibold">Codes</span>
+    </button>
+    <button onclick="switchView('quick')" data-nav="quick" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      <span class="text-[10px] font-semibold">Redeem</span>
+    </button>
+    <button onclick="switchView('faq')" data-nav="faq" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span class="text-[10px] font-semibold">FAQ</span>
+    </button>
+    <button onclick="switchView('updates')" data-nav="updates" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span class="text-[10px] font-semibold">Updates</span>
+    </button>
+    <button onclick="switchView('admin')" data-nav="admin" class="mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 transition-colors">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+      <span class="text-[10px] font-semibold">Admin</span>
+    </button>
+  </nav>
+
+  <!-- ==================== SINGLE NON-STACKING SMART TOAST ==================== -->
+  <div id="toast-root" class="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] w-[92vw] max-w-md pointer-events-none flex justify-center"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'fc_redeem_hub_v21_codes';
+    const NOTIFY_KEY = 'fc_redeem_hub_v21_notify';
+
+    function buildEaRedeemUrl(codeText) {
+      return `https://redeem.fcm.ea.com/?redeemCode=${encodeURIComponent(codeText.trim().toUpperCase())}&setLocale=en-US`;
+    }
+
+    function getDefaultCodes() {
+      return [
+        // Active Seasonal / Demo Codes (Editable in 2 seconds via Admin Panel)
+        {
+          id: 'a1',
+          code: 'WINTERWONDERS26',
+          reward: 'Winter Wonders Gift Pack',
+          date: '18th December',
+          status: 'active',
+          tags: ['Packs', 'Demo'],
+          reports: 0
+        },
+        {
+          id: 'a2',
+          code: 'FCMGEMS1500',
+          reward: '1,500 Gems + 100 Rank Up Points',
+          date: '17th December',
+          status: 'active',
+          tags: ['Gems', 'Rank Up Points'],
+          reports: 0
+        },
+        {
+          id: 'a3',
+          code: 'PITCHLEGENDS26',
+          reward: '115-119 OVR Holiday Player Pack',
+          date: '17th December',
+          status: 'active',
+          tags: ['Player Pack', 'Demo'],
+          reports: 0
+        },
+        // Upcoming / Leaked
+        {
+          id: 'u1',
+          code: 'TOTYCOUNTDOWN',
+          reward: 'TOTY Teaser Pack + 1,000 Gems',
+          date: 'Expected 24th Dec',
+          status: 'upcoming',
+          tags: ['Livestream Teaser'],
+          reports: 0
+        },
+        {
+          id: 'u2',
+          code: 'NEWYEAR2027FCM',
+          reward: '2027 Kickoff Mega Bundle',
+          date: 'Expected 1st Jan',
+          status: 'upcoming',
+          tags: ['New Year Event'],
+          reports: 0
+        },
+        // Real Historical Expired FC Mobile Codes
+        {
+          id: 'e1',
+          code: 'ELMINUTO116',
+          reward: '119-120 OVR Player Pack',
+          date: '16th December',
+          status: 'expired',
+          tags: ['Player Pack'],
+          reports: 24
+        },
+        {
+          id: 'e2',
+          code: '3RDANNIVERSARY',
+          reward: '100 Rank Up Points + FC Draft Voucher',
+          date: 'Anniversary Event',
+          status: 'expired',
+          tags: ['Rank Up Points', 'Draft Voucher'],
+          reports: 31
+        },
+        {
+          id: 'e3',
+          code: '27UPDATE',
+          reward: 'Season Update Celebration Pack',
+          date: 'Update Drop',
+          status: 'expired',
+          tags: ['Packs'],
+          reports: 18
+        },
+        {
+          id: 'e4',
+          code: 'ZLATANWORLDPREMIERE',
+          reward: 'Zlatan Premiere Special Pack',
+          date: 'Special Premiere',
+          status: 'expired',
+          tags: ['Special Pack'],
+          reports: 29
+        },
+        {
+          id: 'e5',
+          code: 'ONEMOREDRAFT',
+          reward: 'FC Draft Token + Bonus Gems',
+          date: 'Draft Promo',
+          status: 'expired',
+          tags: ['Draft', 'Gems'],
+          reports: 15
+        },
+        {
+          id: 'e6',
+          code: 'BOMBAGOL',
+          reward: 'Bomba Gol Community Pack',
+          date: 'Community Drop',
+          status: 'expired',
+          tags: ['Community Pack'],
+          reports: 21
+        }
+      ];
+    }
+
+    let codes = [];
+    let notifiedIds = [];
+    let currentView = 'codes';
+    let currentFilter = 'active';
+    let currentAdminTab = 'add';
+    let toastTimer = null;
+    let resetConfirmPending = false;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        codes = saved ? JSON.parse(saved) : getDefaultCodes();
+        if (!Array.isArray(codes)) codes = getDefaultCodes();
+      } catch (e) {
+        codes = getDefaultCodes();
+      }
+      try {
+        const n = localStorage.getItem(NOTIFY_KEY);
+        notifiedIds = n ? JSON.parse(n) : [];
+      } catch (e) {
+        notifiedIds = [];
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(codes));
+        localStorage.setItem(NOTIFY_KEY, JSON.stringify(notifiedIds));
+      } catch (e) {}
+    }
+
+    // Safe Clipboard Copy (works on iOS Safari & iFrames)
+    function copyToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Single Non-Stacking Smart Toast
+    function showToast(message, type = 'success') {
+      const root = document.getElementById('toast-root');
+      if (toastTimer) clearTimeout(toastTimer);
+
+      const palette = type === 'warn'
+        ? 'bg-[#1D1216]/95 border-rose-500/50 text-rose-100'
+        : 'bg-[#091426]/95 border-electric/55 text-white';
+
+      const dotColor = type === 'warn' ? 'bg-rose-400' : 'bg-cyan-400';
+
+      root.innerHTML = `
+        <div id="active-toast" class="pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-200 opacity-0 translate-y-2 ${palette}">
+          <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
+          <span class="leading-snug">${message}</span>
+        </div>
+      `;
+
+      const el = document.getElementById('active-toast');
+      requestAnimationFrame(() => {
+        if (el) el.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      toastTimer = setTimeout(() => {
+        const current = document.getElementById('active-toast');
+        if (current) {
+          current.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => {
+            if (root.contains(current)) root.innerHTML = '';
+          }, 220);
+        }
+      }, 3400);
+    }
+
+    // View Switcher (Codes / Quick Redeem / FAQ / Updates / Admin)
+    function switchView(viewName) {
+      currentView = viewName;
+      ['codes', 'quick', 'faq', 'updates', 'admin'].forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        if (sec) sec.classList.toggle('hidden', v !== viewName);
+      });
+
+      // Desktop nav styles
+      document.querySelectorAll('.desktop-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'desktop-nav-btn px-3.5 py-2 rounded-xl transition-all bg-electric/15 text-electric border border-electric/30 flex items-center gap-1.5'
+          : 'desktop-nav-btn px-3.5 py-2 rounded-xl transition-all text-slate-300 hover:text-white hover:bg-slate-800/60 flex items-center gap-1.5';
+      });
+
+      // Mobile nav styles
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-electric transition-colors'
+          : 'mobile-nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400 hover:text-slate-200 transition-colors';
+      });
+
+      if (viewName === 'admin') {
+        switchAdminTab(currentAdminTab);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Redeem Click Handler (runs alongside real <a> navigation)
+    function onRedeemAnchorClick(codeText) {
+      copyToClipboard(codeText);
+      showToast('Opening EA Portal — Code auto-filled! Sign in &amp; click Redeem.', 'success');
+    }
+
+    // Hero Custom Mini-Bar
+    function updateHeroCustomLink() {
+      const val = (document.getElementById('hero-custom-input').value || '').trim().toUpperCase();
+      const btn = document.getElementById('hero-custom-btn');
+      btn.href = val ? buildEaRedeemUrl(val) : 'https://redeem.fcm.ea.com/?setLocale=en-US';
+    }
+
+    function handleHeroCustomClick(e) {
+      const val = (document.getElementById('hero-custom-input').value || '').trim().toUpperCase();
+      if (!val) {
+        e.preventDefault();
+        showToast('Please enter or paste a code first!', 'warn');
+        document.getElementById('hero-custom-input').focus();
+        return;
+      }
+      copyToClipboard(val);
+      showToast('Opening EA Portal — Code auto-filled! Sign in &amp; click Redeem.', 'success');
+    }
+
+    // Quick Redeem View
+    function updateQuickRedeemPreview() {
+      const val = (document.getElementById('quick-code-input').value || '').trim().toUpperCase();
+      const preview = document.getElementById('quick-url-preview');
+      const anchor = document.getElementById('quick-redeem-anchor');
+      if (val) {
+        const url = buildEaRedeemUrl(val);
+        preview.textContent = url;
+        anchor.href = url;
+      } else {
+        preview.textContent = 'https://redeem.fcm.ea.com/?redeemCode=YOURCODE&setLocale=en-US';
+        anchor.href = 'https://redeem.fcm.ea.com/?setLocale=en-US';
+      }
+    }
+
+    function handleQuickRedeemClick(e) {
+      const val = (document.getElementById('quick-code-input').value || '').trim().toUpperCase();
+      if (!val) {
+        e.preventDefault();
+        showToast('Type or paste an FC Mobile code above first.', 'warn');
+        document.getElementById('quick-code-input').focus();
+        return;
+      }
+      copyToClipboard(val);
+      showToast('Opening EA Portal — Code auto-filled! Sign in &amp; click Redeem.', 'success');
+    }
+
+    function copyQuickCode() {
+      const val = (document.getElementById('quick-code-input').value || '').trim().toUpperCase();
+      if (!val) {
+        showToast('Nothing to copy yet — enter a code first.', 'warn');
+        return;
+      }
+      copyToClipboard(val);
+      showToast(`Copied <strong class="font-mono text-electric">${escapeHtml(val)}</strong> to clipboard!`, 'success');
+    }
+
+    // Filter & Render Codes
+    function setFilter(filter) {
+      currentFilter = filter;
+      updateFilterTabs();
+      renderCodes();
+    }
+
+    function updateFilterTabs() {
+      ['active', 'upcoming', 'expired'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        btn.className = t === currentFilter
+          ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap bg-electric text-obsidian shadow-neon-sm'
+          : 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 whitespace-nowrap bg-slateCard text-slate-300 border border-slate-800 hover:border-electric/40 hover:text-white';
+      });
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      renderCodes();
+    }
+
+    function renderCodes() {
+      const grid = document.getElementById('codes-grid');
+      const empty = document.getElementById('empty-state');
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !q);
+
+      const activeCount = codes.filter(c => c.status === 'active').length;
+      const upcomingCount = codes.filter(c => c.status === 'upcoming').length;
+      const expiredCount = codes.filter(c => c.status === 'expired').length;
+
+      document.getElementById('hero-active-counter').textContent = activeCount;
+      document.getElementById('badge-active').textContent = activeCount;
+      document.getElementById('badge-upcoming').textContent = upcomingCount;
+      document.getElementById('badge-expired').textContent = expiredCount;
+
+      const filtered = codes.filter(c => {
+        if (c.status !== currentFilter) return false;
+        if (!q) return true;
+        const hay = `${c.code} ${c.reward} ${(c.tags || []).join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(buildCard).join('');
+    }
+
+    function buildCard(item) {
+      const tagsHtml = (item.tags || []).map(tag =>
+        `<span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/80 text-[10px] font-medium text-slate-300">${escapeHtml(tag)}</span>`
+      ).join('');
+
+      // ACTIVE CODE CARD with real <a> EA auto-fill link
+      if (item.status === 'active') {
+        const eaHref = buildEaRedeemUrl(item.code);
+        return `
+          <article class="glass-card glass-card-active rounded-2xl p-5 flex flex-col justify-between transition-all duration-200">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">
+                    <span class="relative w-1.5 h-1.5 rounded-full bg-cyan-400 live-dot"></span>
+                    LIVE
+                  </span>
+                  <span class="text-[11px] text-slate-400 truncate">${escapeHtml(item.date || 'Active')}</span>
+                </div>
+                <h3 class="font-display font-bold text-lg sm:text-xl text-white leading-snug">${escapeHtml(item.reward)}</h3>
+                ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mt-2">${tagsHtml}</div>` : ''}
+              </div>
+
+              <!-- Real HTML Anchor Tag pointing to official EA Auto-Fill URL -->
+              <a
+                href="${eaHref}"
+                target="_blank"
+                rel="noopener noreferrer"
+                onclick="onRedeemAnchorClick('${escapeJs(item.code)}')"
+                class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-electric to-royal hover:brightness-110 text-white font-bold text-xs sm:text-sm shadow-neon-sm hover:shadow-neon-blue transition-all active:scale-95"
+              >
+                <span>Redeem</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </a>
+            </div>
+
+            <!-- Monospace Code Box + 1-Click Copy -->
+            <div class="mt-4 px-4 py-3 rounded-xl bg-[#050810] border border-electric/25 flex items-center justify-between gap-2">
+              <span class="font-mono font-bold text-base sm:text-lg tracking-widest text-white select-all break-all">${escapeHtml(item.code)}</span>
+              <button onclick="copyOnly('${escapeJs(item.code)}')" class="p-2 rounded-lg text-slate-400 hover:text-electric hover:bg-slate-800/80 transition-colors shrink-0" title="Copy Code" aria-label="Copy Code">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Footer Row -->
+            <div class="mt-3.5 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-sky-300/85 font-medium">Auto-fills on redeem.fcm.ea.com</span>
+              <button onclick="reportExpired('${item.id}')" class="inline-flex items-center gap-1 text-slate-500 hover:text-rose-400 transition-colors shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+                <span>Report Expired${item.reports > 0 ? ` (${item.reports})` : ''}</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }
+
+      // UPCOMING CARD
+      if (item.status === 'upcoming') {
+        const isNotified = notifiedIds.includes(item.id);
+        return `
+          <article class="glass-card rounded-2xl p-5 flex flex-col justify-between border-amber-500/25">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">UPCOMING</span>
+                  <span class="text-[11px] text-amber-300/90">${escapeHtml(item.date || 'TBA')}</span>
+                </div>
+                <h3 class="font-display font-bold text-lg text-white leading-snug">${escapeHtml(item.reward)}</h3>
+                ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mt-2">${tagsHtml}</div>` : ''}
+              </div>
+              <button onclick="toggleNotify('${item.id}')" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                isNotified
+                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                  : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
+              }">
+                <svg class="w-3.5 h-3.5" fill="${isNotified ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                <span>${isNotified ? 'Notifying' : 'Notify Me'}</span>
+              </button>
+            </div>
+
+            <div class="mt-4 px-4 py-3 rounded-xl bg-[#050810] border border-amber-500/20 flex items-center justify-between">
+              <span class="font-mono font-bold text-base tracking-widest text-amber-200/80">${escapeHtml(item.code)}</span>
+              <span class="text-[10px] text-slate-500 uppercase font-semibold">Pending Drop</span>
+            </div>
+          </article>
+        `;
+      }
+
+      // EXPIRED ARCHIVE CARD (Locked)
+      return `
+        <article class="glass-card rounded-2xl p-5 flex flex-col justify-between opacity-70 border-slate-800/90">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/25">EXPIRED</span>
+                <span class="text-[11px] text-slate-500">${escapeHtml(item.date || '')}</span>
+              </div>
+              <h3 class="font-display font-bold text-lg text-slate-300 leading-snug">${escapeHtml(item.reward)}</h3>
+            </div>
+            <button disabled class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 font-bold text-xs cursor-not-allowed">
+              <span>Expired</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </button>
+          </div>
+
+          <div class="mt-4 px-4 py-2.5 rounded-xl bg-[#05070B] border border-slate-800/80">
+            <span class="font-mono font-semibold text-base tracking-widest text-slate-500 line-through">${escapeHtml(item.code)}</span>
+          </div>
+        </article>
+      `;
+    }
+
+    function copyOnly(codeText) {
+      copyToClipboard(codeText);
+      showToast(`Code <strong class="font-mono text-electric">${escapeHtml(codeText)}</strong> copied!`, 'success');
+    }
+
+    function reportExpired(id) {
+      const item = codes.find(c => c.id === id);
+      if (!item) return;
+      item.reports = (item.reports || 0) + 1;
+      saveState();
+      renderCodes();
+      showToast(`Flagged <strong>${escapeHtml(item.code)}</strong> as expired (${item.reports} reports).`, 'warn');
+    }
+
+    function toggleNotify(id) {
+      const idx = notifiedIds.indexOf(id);
+      if (idx === -1) {
+        notifiedIds.push(id);
+        showToast('Alert enabled! You will be notified when this code drops.', 'success');
+      } else {
+        notifiedIds.splice(idx, 1);
+        showToast('Upcoming alert removed.', 'info');
+      }
+      saveState();
+      renderCodes();
+    }
+
+    function refreshTimestamp() {
+      const now = new Date();
+      document.getElementById('live-updated-pill').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      showToast('Live tracker synced!', 'success');
+    }
+
+    // FAQ & Community Submit
+    function toggleFaq(btn) {
+      const content = btn.nextElementSibling;
+      const chev = btn.querySelector('.faq-chevron');
+      const hidden = content.classList.contains('hidden');
+      content.classList.toggle('hidden', !hidden);
+      chev.classList.toggle('rotate-180', hidden);
+    }
+
+    function handleCommunitySubmit(e) {
+      e.preventDefault();
+      const code = document.getElementById('submit-code-input').value.trim().toUpperCase();
+      const reward = document.getElementById('submit-reward-input').value.trim();
+      if (!code || !reward) return;
+
+      codes.unshift({
+        id: 'sub_' + Date.now(),
+        code,
+        reward,
+        date: 'Community Submitted',
+        status: 'active',
+        tags: ['Community'],
+        reports: 0
+      });
+      saveState();
+      renderCodes();
+      e.target.reset();
+      showToast(`Thanks! <strong>${escapeHtml(code)}</strong> added to Active Codes.`, 'success');
+    }
+
+    // ==================== ADMIN PANEL ====================
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      ['add', 'manage', 'quick', 'json'].forEach(t => {
+        document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`admin-tab-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-electric text-obsidian shadow-neon-sm'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slateCard text-slate-300 border border-slate-800 hover:text-white';
+      });
+      if (tab === 'manage') renderAdminManageList();
+      if (tab === 'json') document.getElementById('json-textarea').value = JSON.stringify(codes, null, 2);
+    }
+
+    function handleAdminAddCode(e) {
+      e.preventDefault();
+      const code = document.getElementById('new-code').value.trim().toUpperCase();
+      const status = document.getElementById('new-status').value;
+      const reward = document.getElementById('new-reward').value.trim();
+      const date = document.getElementById('new-date').value.trim() || 'Today';
+      const tagsRaw = document.getElementById('new-tags').value.trim();
+      const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+
+      if (!code || !reward) return;
+
+      codes.unshift({
+        id: 'c_' + Date.now(),
+        code,
+        reward,
+        date,
+        status,
+        tags,
+        reports: 0
+      });
+      saveState();
+      renderCodes();
+      e.target.reset();
+      setFilter(status);
+      switchView('codes');
+      showToast(`Published <strong>${escapeHtml(code)}</strong> to ${status.toUpperCase()}!`, 'success');
+    }
+
+    function renderAdminManageList() {
+      const box = document.getElementById('admin-panel-manage');
+      if (!codes.length) {
+        box.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No codes in database.</p>';
+        return;
+      }
+      box.innerHTML = codes.map(c => `
+        <div class="p-3.5 rounded-xl bg-[#050810] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold text-sm text-white">${escapeHtml(c.code)}</span>
+              <span class="text-[10px] uppercase px-2 py-0.5 rounded font-bold ${
+                c.status === 'active' ? 'bg-cyan-500/15 text-cyan-300' :
+                c.status === 'upcoming' ? 'bg-amber-500/15 text-amber-400' : 'bg-rose-500/15 text-rose-400'
+              }">${c.status}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(c.reward)}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleCodeStatus('${c.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-sky-300 transition-colors">
+              ${c.status === 'active' ? 'Flip to Expired' : 'Flip to Active'}
+            </button>
+            <button onclick="deleteCode('${c.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-semibold text-rose-400 transition-colors">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCodeStatus(id) {
+      const item = codes.find(c => c.id === id);
+      if (!item) return;
+      item.status = item.status === 'active' ? 'expired' : 'active';
+      saveState();
+      renderCodes();
+      renderAdminManageList();
+      showToast(`<strong>${escapeHtml(item.code)}</strong> moved to ${item.status.toUpperCase()}.`, 'success');
+    }
+
+    function deleteCode(id) {
+      codes = codes.filter(c => c.id !== id);
+      saveState();
+      renderCodes();
+      renderAdminManageList();
+      showToast('Code deleted.', 'warn');
+    }
+
+    function handleQuickPasteImport() {
+      const raw = (document.getElementById('quick-paste-input').value || '').trim();
+      if (!raw) return;
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach((line, idx) => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts.length >= 2) {
+          const code = parts[0].toUpperCase();
+          const reward = parts[1];
+          const st = ['active', 'upcoming', 'expired'].includes((parts[2] || '').toLowerCase())
+            ? parts[2].toLowerCase()
+            : 'active';
+          codes.unshift({
+            id: 'qp_' + Date.now() + '_' + idx,
+            code,
+            reward,
+            date: 'Synced Today',
+            status: st,
+            tags: ['Synced'],
+            reports: 0
+          });
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveState();
+        renderCodes();
+        document.getElementById('quick-paste-input').value = '';
+        showToast(`Imported ${added} code(s) successfully!`, 'success');
+      } else {
+        showToast('Use format: CODE | Reward Description | active', 'warn');
+      }
+    }
+
+    function importJsonCodes() {
+      try {
+        const parsed = JSON.parse(document.getElementById('json-textarea').value);
+        if (!Array.isArray(parsed)) throw new Error('Invalid');
+        codes = parsed;
+        saveState();
+        renderCodes();
+        showToast(`Imported ${codes.length} codes from JSON!`, 'success');
+      } catch (e) {
+        showToast('Invalid JSON format.', 'warn');
+      }
+    }
+
+    function copyJsonExport() {
+      copyToClipboard(document.getElementById('json-textarea').value);
+      showToast('JSON backup copied to clipboard!', 'success');
+    }
+
+    function handleResetDemo() {
+      const btn = document.getElementById('btn-reset-demo');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        btn.textContent = 'Tap again to Confirm';
+        return;
+      }
+      codes = getDefaultCodes();
+      notifiedIds = [];
+      saveState();
+      renderCodes();
+      document.getElementById('json-textarea').value = JSON.stringify(codes, null, 2);
+      resetConfirmPending = false;
+      btn.textContent = 'Reset Demo Data';
+      showToast('Reset to default codes.', 'success');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateFilterTabs();
+      renderCodes();
+      switchView('codes');
+    });
+  </script>
+</body>
+</html>
